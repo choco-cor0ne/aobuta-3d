@@ -718,11 +718,21 @@ const arcRange = (arc) => arc.from == null
   ? `劇場版`
   : `TV ${arc.work === "bunny" ? "1" : "2"}期 第${arc.from}〜${arc.to}話`;
 
-/** 作品と話数の表示名。TV は「TV1期 第5・6話」、劇場版は作品名（例: ゆめみる少女） */
+/** ショート動画の一覧に出す、作品と話数の短い表示名。TV は「TV1期 第5話」、劇場版は作品名（例: ゆめみる少女） */
 function episodeLabel(work, eps) {
   if (!eps || !eps.length) return arcOf(work).label;
   const season = work === "bunny" ? "TV1期" : work === "santa" ? "TV2期" : WORKS[work].short;
   return `${season} 第${[...eps].sort((x, y) => x - y).join("・")}話`;
+}
+
+/** 場面のタグ。TV は「マイスチューデント (TV2期 10話)」、劇場版は作品名。話数の決まっていない TV の場面は「TV2期」だけ */
+function sceneTag(work, eps) {
+  if (!WORKS[work].eps) return arcOf(work).label;
+  const season = work === "bunny" ? "TV1期" : "TV2期";
+  if (!eps?.length) return season;
+  const sorted = [...eps].sort((x, y) => x - y);
+  const arcs = [...new Set(sorted.map((ep) => arcOf(work, ep).label))];
+  return `${arcs.join("・")} (${season} ${sorted.join("・")}話)`;
 }
 
 // 選択肢: "all" / "arc:<編>"（原作の巻ごと）
@@ -851,7 +861,7 @@ function renderPanel(spot) {
     .join("");
   const scenes = apps.map((a) => `
     <li>
-      <span class="work" title="${escapeHtml(WORKS[a.work].label)}">${escapeHtml(episodeLabel(a.work, a.eps))}</span>
+      <span class="work" title="${escapeHtml(WORKS[a.work].label)}">${escapeHtml(sceneTag(a.work, a.eps))}</span>
       <p>${escapeHtml(a.scene)}</p>
     </li>`).join("");
   const hidden = spot.appearances.length - apps.length;
