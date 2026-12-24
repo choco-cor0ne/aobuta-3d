@@ -1,0 +1,326 @@
+:root {
+  --bg: rgba(255, 255, 255, 0.92);
+  --fg: #1f2430;
+  --muted: #5b6270;
+  --accent: #3b6fd8;
+  --radius: 12px;
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.18);
+  --panel-w: 400px;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  color: var(--fg);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#mapray-container {
+  position: fixed;
+  inset: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.card {
+  background: var(--bg);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: none;
+}
+
+/* ---- メニュー（左上） ---- */
+#menu {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  max-width: min(320px, calc(100vw - 140px));
+  z-index: 10;
+}
+#menu .menu-head { padding: 10px 14px 6px; }
+#menu .title { font-weight: 700; font-size: 15px; }
+#menu .menu-hint {
+  list-style: none;
+  padding: 2px 14px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+}
+#menu .menu-hint::-webkit-details-marker { display: none; }
+#menu .menu-hint::before { content: "▸ "; }
+#spot-details[open] .menu-hint::before { content: "▾ "; }
+#spot-list {
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  padding: 0 6px 6px;
+}
+#spot-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 7px 8px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 14px;
+}
+#spot-list button[hidden] { display: none; }
+.progress { display: grid; gap: 4px; padding: 0 14px 10px; font-size: 13px; }
+.progress select { min-width: 0; width: 100%; box-sizing: border-box; text-overflow: ellipsis; font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid #ccd; background: #fff; }
+.progress .mode { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, 0.06); font-size: 12px; }
+.progress .mode label { flex: 1; text-align: center; padding: 4px 6px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.progress .mode label:has(input:checked) { background: #fff; color: var(--accent); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.progress .mode input { position: absolute; opacity: 0; pointer-events: none; }
+.progress .mode label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+#spot-list button:hover, #spot-list button.active { background: rgba(59, 111, 216, 0.12); }
+.num {
+  flex: none;
+  background: #3b6fd8;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.num.scenery { background: #737f94; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 4px; }
+.legend .num { width: 10px; height: 10px; }
+.legend .rail-toggle { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.legend .rail-toggle input { margin: 0; }
+.legend .rail { display: inline-block; width: 16px; height: 4px; border-radius: 2px; }
+.legend .rail.enoden { background: #009e54; }
+.legend .rail.tokaido { background: #f5851f; margin-left: 4px; }
+.legend .rail.odakyu { background: #1f6fd0; margin-left: 4px; }
+a { color: var(--accent); }
+
+/* ---- 右上 ---- */
+#top-right {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  z-index: 10;
+}
+#btn-overview { padding: 10px 14px; font-size: 14px; }
+
+/* ---- 時刻（左下） ---- */
+#time-control {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left));
+  /* 左下の Mapray ロゴ（下から 10〜38px）より上に置く */
+  bottom: calc(46px + env(safe-area-inset-bottom));
+  width: min(340px, calc(100vw - 24px));
+  padding: 10px 12px;
+  z-index: 10;
+  box-sizing: border-box;
+}
+#time-control { display: flex; gap: 6px; width: auto; padding: 6px; align-items: center; }
+#time-control .seg { display: flex; gap: 2px; }
+#time-control .seg + .seg { border-left: 1px solid #dde; padding-left: 6px; }
+#time-control button {
+  border: 0; background: none; border-radius: 8px; padding: 6px 14px; font-size: 14px; color: inherit;
+}
+#time-control button.active { background: var(--accent); color: #fff; font-weight: 700; }
+
+/* ---- パネル（右） ---- */
+#panel {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
+  width: var(--panel-w);
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  padding: 16px 18px;
+  box-sizing: border-box;
+  z-index: 20;
+}
+#panel[hidden] { display: none; }
+#panel-handle { display: none; }
+#panel-close {
+  position: sticky;
+  top: 0;
+  float: right;
+  border: 0;
+  background: rgba(0, 0, 0, 0.06);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+}
+#panel h2 { margin: 2px 0 4px; font-size: 20px; }
+#panel p { margin: 6px 0; font-size: 14px; line-height: 1.6; }
+#panel .work {
+  display: inline-block;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--work);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+#panel .scenes { list-style: none; margin: 8px 0; padding: 0; }
+#panel .scenes li { margin: 0 0 8px; }
+#panel .scenes .work { background: #3b6fd8; }
+#panel .scenes p { margin: 4px 0 0; }
+#panel .spoiler { color: var(--muted); font-size: 12px; }
+#panel h3 { font-size: 14px; margin: 14px 0 6px; }
+#panel h3 small { color: var(--muted); font-weight: 400; }
+#panel .video.vertical { aspect-ratio: 9 / 16; width: min(100%, calc(56vh * 9 / 16)); margin-inline: auto; }
+#panel .shorts { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+#panel .short {
+  flex: none; width: 108px; border: 0; padding: 0; background: none; text-align: left;
+  scroll-snap-align: start; font-size: 11px; line-height: 1.35; color: var(--fg);
+}
+#panel .short img { width: 108px; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; display: block; background: #222; }
+#panel .short span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; }
+#panel .short.active img { outline: 3px solid var(--accent); }
+#panel .access { color: var(--muted); font-size: 13px; }
+#panel .video { position: relative; aspect-ratio: 16 / 9; margin: 10px 0 4px; border-radius: 8px; overflow: hidden; background: #000; }
+#panel .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#panel .video-title { font-size: 12px; }
+#panel .video-facade { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: #000; cursor: pointer; }
+#panel .video-facade img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#panel .video-facade .play {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 64px; height: 44px; border-radius: 12px; background: rgba(255, 0, 0, 0.85); color: #fff;
+  font-size: 22px; line-height: 44px; text-align: center;
+}
+#panel .sources { font-size: 12px; color: var(--muted); }
+#panel .sources ul { margin: 4px 0; padding-left: 1.2em; }
+
+/* ---- 参考文献 ---- */
+dialog#refs {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+dialog#refs::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog#refs ol { padding-left: 1.4em; }
+dialog#refs li { margin-bottom: 8px; word-break: break-all; }
+dialog#refs .close { float: right; border: 0; background: none; font-size: 22px; }
+
+
+/* ---- スマホ ---- */
+@media (max-width: 720px) {
+  /* 上: 画面幅いっぱいのバー（右端に「全体を見る」） */
+  #menu {
+    top: calc(8px + env(safe-area-inset-top));
+    left: calc(8px + env(safe-area-inset-left));
+    right: calc(8px + env(safe-area-inset-right));
+    max-width: none;
+  }
+  #menu .menu-head { padding: 8px 12px 4px; }
+  #menu .title { font-size: 14px; }
+  .progress { padding: 0 10px 6px; gap: 5px; }
+  .progress > span { display: none; } /* 見出しは省き、選択肢で分かるようにする */
+  .progress .mode { font-size: 13px; }
+  .progress .mode label { padding: 6px 4px; }
+  .progress select { font-size: 16px; padding: 6px 8px; } /* 16px 未満だと iOS が拡大する */
+  #menu .menu-hint { padding: 4px 12px 10px; font-size: 13px; }
+  #spot-list { max-height: 52vh; }
+  #spot-list button { padding: 10px 8px; font-size: 15px; }
+  /* 「全体を見る」は親指の届く下に、時間帯ボタンと横並びで置く（時間帯は左、これは右） */
+  #top-right {
+    top: auto;
+    bottom: calc(46px + env(safe-area-inset-bottom));
+    right: calc(8px + env(safe-area-inset-right));
+  }
+  body.panel-open #top-right { display: none; }
+  body.panel-open #menu { display: none; } /* 詳細パネルを開いている間は、上のメニューも隠して地図を広く見せる */
+  #btn-overview { height: 41px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+
+  /* 下: 時間帯は左に小さく（右に「全体を見る」） */
+  #time-control {
+    left: calc(8px + env(safe-area-inset-left));
+    bottom: calc(46px + env(safe-area-inset-bottom)); /* Mapray ロゴの上 */
+    padding: 4px;
+  }
+  #time-control button { padding: 7px 11px; }
+  body.panel-open #time-control { display: none; }
+
+  /* パネル: 下からのシート。半分 ⇔ 全画面 */
+  #panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 46dvh;
+    max-height: none;
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    transition: height 0.25s ease, transform 0.2s ease;
+    overscroll-behavior: contain;
+  }
+  #panel.expanded { height: calc(100dvh - 16px - env(safe-area-inset-top)); }
+  #panel.dragging { transition: none; }
+  #panel-handle {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 22px;
+    margin: 0 -16px;
+    background: var(--bg);
+    touch-action: none;
+    cursor: grab;
+  }
+  #panel-handle::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 9px auto 0;
+    border-radius: 3px;
+    background: #c4c8d0;
+  }
+  #panel-close { top: 26px; margin-top: 4px; }
+  #panel h2 { font-size: 18px; margin-top: 6px; }
+
+}
+
+/* 著作権表示に足した「参考文献・クレジット」（押すと参考文献のダイアログ） */
+#open-refs { cursor: pointer; text-decoration: underline; }
+
+/* スマホ幅で最初に出す、通信量の注意 */
+#data-warning {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: #e9eef3;
+}
+#data-warning[hidden] { display: none; }
+#data-warning .card { max-width: 360px; padding: 20px; }
+#data-warning h2 { margin: 0 0 10px; font-size: 18px; }
+#data-warning p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
+#data-warning p.warn { color: #d9480f; font-weight: 700; }
+#data-warning button {
+  margin-top: 6px; width: 100%; padding: 12px; border: 0; border-radius: 8px;
+  background: var(--accent); color: #fff; font-size: 16px; font-weight: 700;
+}
+
+/* 幅の狭いスマホ（320px 前後）でも、時間帯と「全体を見る」が重ならないよう詰める */
+@media (max-width: 360px) {
+  #time-control button { padding: 7px 7px; }
+  #btn-overview { padding: 0 8px; }
+}

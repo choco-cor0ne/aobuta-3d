@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>青ブタシリーズ 聖地3Dマップ</title>
+    <meta name="description" content="「青春ブタ野郎」シリーズの舞台、藤沢・湘南を 3D で巡るファンメイドの地図" />
+  </head>
+  <body>
+    <div id="mapray-container"></div>
+
+    <div id="menu" class="card">
+      <div class="menu-head">
+        <span class="title">青ブタシリーズ 聖地3Dマップ</span>
+      </div>
+      <div class="progress">
+        <span>話数で絞り込む</span>
+        <div class="mode" role="radiogroup" aria-label="絞り込みかた">
+          <label><input type="radio" name="filter-mode" value="upto" checked> ここまで（ネタバレ防止）</label>
+          <label><input type="radio" name="filter-mode" value="only"> この巻だけ</label>
+        </div>
+        <select id="progress" aria-label="話数"></select>
+        <div class="legend">
+          <span><i class="num spot"></i>スポット（駅・神社・浜など）</span>
+          <span><i class="num scenery"></i>作中の景色</span>
+          <label class="rail-toggle"><input type="checkbox" id="show-rail" checked>
+            <i class="rail enoden"></i>江ノ電 <i class="rail tokaido"></i>東海道線 <i class="rail odakyu"></i>小田急線</label>
+        </div>
+      </div>
+      <details id="spot-details" open>
+        <summary class="menu-hint">地点一覧</summary>
+        <div id="spot-list"></div>
+      </details>
+    </div>
+
+    <div id="top-right">
+      <button id="btn-overview" class="card">全体を見る</button>
+    </div>
+
+    <div id="time-control" class="card">
+      <div class="seg" role="radiogroup" aria-label="季節">
+        <button data-season="summer">夏</button>
+        <button data-season="winter" class="active">冬</button>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="時間帯">
+        <button data-time="morning">朝</button>
+        <button data-time="noon" class="active">昼</button>
+        <button data-time="evening">夕</button>
+        <button data-time="night">夜</button>
+      </div>
+    </div>
+
+    <aside id="panel" class="card" hidden>
+      <div id="panel-handle" title="上下にドラッグして大きさを変える"></div>
+      <button id="panel-close" aria-label="閉じる">×</button>
+      <div id="panel-body"></div>
+    </aside>
+
+    <dialog id="refs">
+      <form method="dialog"><button class="close" aria-label="閉じる">×</button></form>
+      <h2>参考文献・クレジット</h2>
+      <p>このサイトは個人が作った非公式の地図です。聖地の位置は下記の記事を参考にしており、公式にモデルと発表されていない場所も含みます。</p>
+      <ol id="refs-list"></ol>
+    </dialog>
+
+
+    <div id="data-warning" hidden>
+      <div class="card">
+        <h2>青ブタシリーズ 聖地3Dマップ</h2>
+        <p class="warn">通信量に注意！</p>
+        <p>この地図は 3D の地形・建物・航空写真を読み込むため、データ通信量が多くなります（数十 MB〜。地図を動かすほど増えます）。</p>
+        <p>スマートフォンの場合は、Wi-Fi でのご利用をおすすめします。</p>
+        <button type="button" id="data-warning-ok">地図を開く</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/boot.js"></script>
+  </body>
+</html>
