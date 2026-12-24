@@ -69,6 +69,7 @@ class SeichiViewer extends maprayui.StandardUIViewer {
   onUpdateFrame(delta_time) {
     super.onUpdateFrame(delta_time);
     this.afterCameraUpdate?.(); // カメラを動かした直後に、それに合わせる処理（夜の窓明かり）
+    this.checkReady?.(); // 最初の読み込みが済んだか（mapReady）
   }
 
   onMouseDown(point, event) {
@@ -1080,6 +1081,33 @@ seasonButtons.forEach((b) => {
   b.addEventListener("click", () => { lightState.season = b.dataset.season; applyTime(); });
 });
 mv.init_promise.then(applyTime);
+
+// ---------------------------------------------------------------
+// 最初の読み込み（読み込み画面を消すタイミング。src/boot.js が待つ）
+// ---------------------------------------------------------------
+
+// 目安は航空写真のタイル。建物や細かい地形は、最初の上空からの景色ではほとんど見えないので待たない
+const READY = {
+  rest: 4,     // 読み込み中の航空写真のタイルがこの数以下になったら、そろったとみなす
+  hold: 300,   // その状態がこの時間（ミリ秒）続いたら表示する（粗いタイルから細かいタイルへ移る合間を除く）
+};
+
+/** 最初の景色がある程度そろったら解決する（待つ時間の上限は src/boot.js の MAX_WAIT） */
+export const mapReady = mv.init_promise.then(() => new Promise((resolve) => {
+  let started = false; // 航空写真の読み込みが始まったか（始まる前の 0 枚を、そろったと間違えないため）
+  let calmSince = null;
+  // 毎フレーム調べる（load_status は直前のフレームの終わりの値）
+  viewer.checkReady = () => {
+    const n = mv.load_status.img_loading;
+    const now = performance.now();
+    if (n > 0) started = true;
+    if (!started || n > READY.rest) calmSince = null;
+    else calmSince ??= now;
+    if (calmSince == null || now - calmSince < READY.hold) return;
+    viewer.checkReady = null;
+    resolve();
+  };
+}));
 
 // ---------------------------------------------------------------
 // 参考文献

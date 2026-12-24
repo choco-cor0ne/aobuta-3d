@@ -119,6 +119,10 @@ iPhone など大気の品質が low の端末では、Mapray が地表を照ら�
 - タッチ操作（`src/touch.js`）は `StandardUIViewer` の内部変数を直接動かしているため、`@mapray/ui` を更新したら動作確認が必要
 - 太陽方向（`src/sun.js`）は低精度の天文暦式で計算し、`viewer.sun.setSunDirection()` に渡している
 
+## 最初の読み込み画面
+
+開いた直後はプログレスバー（上限の時間に合わせて伸びる）を出し、最初の景色の航空写真がほぼそろったら、ふわっと地図に切り替えます。そろわなくても、最長 5 秒で切り替えます（`src/boot.js` の `MAX_WAIT`）。その間も聖地一覧は使えます。そろったとみなす目安は `src/main.js` の `READY`、消える速さは `src/style.css` の `#loading` の `transition` で変えられます。
+
 ## iPhone のメモリ対策
 
 iPhone の Safari はメモリを使いすぎるとページを落とす（「問題が発生しました」）ので、軽い端末（大気の品質が low / minimal）では次のようにしています（`src/main.js`）。

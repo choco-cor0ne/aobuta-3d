@@ -304,6 +304,27 @@ dialog#refs .close { float: right; border: 0; background: none; font-size: 22px;
 #open-refs { cursor: pointer; text-decoration: underline; }
 
 /* スマホ幅で最初に出す、通信量の注意 */
+/* 最初の読み込み画面。地図がある程度そろったら .done を付けて、ふわっと消す */
+#loading {
+  position: fixed; inset: 0; z-index: 15;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 24px; background: #e9eef3; color: var(--muted); font-size: 14px; text-align: center;
+  transition: opacity 0.9s ease;
+}
+/* 読み込み中も、メニュー（聖地一覧）は手前に出して使えるようにする。中身ができるまでは隠す */
+body:has(#loading) #menu { z-index: 16; }
+#menu:has(#spot-list:empty) { visibility: hidden; }
+#loading.done { opacity: 0; pointer-events: none; }
+#loading p { margin: 0; }
+/* 読み込みの進み具合を測っているのではなく、待つ時間の上限（src/boot.js の MAX_WAIT）に合わせて伸びる。
+   先に読み込み終わったら最後まで飛ぶ。地図の準備で画面の処理が詰まっても止まらないよう、transform のアニメーションにする */
+#loading .bar { width: min(260px, 70vw); height: 6px; border-radius: 99px; overflow: hidden; background: rgba(59, 111, 216, 0.2); }
+#loading .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+#loading.run .bar i { animation: loading-bar var(--wait) linear forwards; }
+#loading.done .bar i { animation: none; transform: none; }
+@keyframes loading-bar { to { transform: none; } }
+#loading.failed .bar { display: none; }
+
 #data-warning {
   position: fixed; inset: 0; z-index: 100;
   display: flex; align-items: center; justify-content: center;
